@@ -1,0 +1,12 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="homeIconTitle homeIconDesc">
+  <title id="homeIconTitle">Home</title>
+  <desc id="homeIconDesc">Outlined home icon with white stroke and transparent interior.</desc>
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Roof -->
+    <path d="M12 30L32 14l20 16"/>
+    <!-- House body outline -->
+    <path d="M18 28v20c0 2 2 4 4 4h20c2 0 4-2 4-4V28"/>
+    <!-- Door outline -->
+    <path d="M28 52V40h8v12"/>
+  </g>
+</svg>

@@ -6,26 +6,137 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
+/**
+ * Supported timezones in IANA format.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "supportedTimezones".
+ */
+export type SupportedTimezones =
+  | 'Pacific/Midway'
+  | 'Pacific/Niue'
+  | 'Pacific/Honolulu'
+  | 'Pacific/Rarotonga'
+  | 'America/Anchorage'
+  | 'Pacific/Gambier'
+  | 'America/Los_Angeles'
+  | 'America/Tijuana'
+  | 'America/Denver'
+  | 'America/Phoenix'
+  | 'America/Chicago'
+  | 'America/Guatemala'
+  | 'America/New_York'
+  | 'America/Bogota'
+  | 'America/Caracas'
+  | 'America/Santiago'
+  | 'America/Buenos_Aires'
+  | 'America/Sao_Paulo'
+  | 'Atlantic/South_Georgia'
+  | 'Atlantic/Azores'
+  | 'Atlantic/Cape_Verde'
+  | 'Europe/London'
+  | 'Europe/Berlin'
+  | 'Africa/Lagos'
+  | 'Europe/Athens'
+  | 'Africa/Cairo'
+  | 'Europe/Moscow'
+  | 'Asia/Riyadh'
+  | 'Asia/Dubai'
+  | 'Asia/Baku'
+  | 'Asia/Karachi'
+  | 'Asia/Tashkent'
+  | 'Asia/Calcutta'
+  | 'Asia/Dhaka'
+  | 'Asia/Almaty'
+  | 'Asia/Jakarta'
+  | 'Asia/Bangkok'
+  | 'Asia/Shanghai'
+  | 'Asia/Singapore'
+  | 'Asia/Tokyo'
+  | 'Asia/Seoul'
+  | 'Australia/Brisbane'
+  | 'Australia/Sydney'
+  | 'Pacific/Guam'
+  | 'Pacific/Noumea'
+  | 'Pacific/Auckland'
+  | 'Pacific/Fiji';
+
 export interface Config {
   auth: {
-    users: UserAuthOperations;
+    staffs: StaffAuthOperations;
   };
+  blocks: {};
   collections: {
-    users: User;
     media: Media;
+    departments: Department;
+    staffs: Staff;
+    services: Service;
+    'blog-posts': BlogPost;
+    reservations: Reservation;
+    contacts: Contact;
+    gallery: Gallery;
+    faqs: Faq;
+    patients: Patient;
+    'treatment-histories': TreatmentHistory;
+    emergencySection: EmergencySection;
+    'payload-folders': FolderInterface;
+    'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
+  };
+  collectionsJoins: {
+    departments: {
+      staffs: 'staffs';
+    };
+    patients: {
+      'contact-history': 'contacts';
+      'treatment-history': 'treatment-histories';
+    };
+    'payload-folders': {
+      documentsAndFolders: 'payload-folders' | 'media';
+    };
+  };
+  collectionsSelect: {
+    media: MediaSelect<false> | MediaSelect<true>;
+    departments: DepartmentsSelect<false> | DepartmentsSelect<true>;
+    staffs: StaffsSelect<false> | StaffsSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
+    reservations: ReservationsSelect<false> | ReservationsSelect<true>;
+    contacts: ContactsSelect<false> | ContactsSelect<true>;
+    gallery: GallerySelect<false> | GallerySelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    patients: PatientsSelect<false> | PatientsSelect<true>;
+    'treatment-histories': TreatmentHistoriesSelect<false> | TreatmentHistoriesSelect<true>;
+    emergencySection: EmergencySectionSelect<false> | EmergencySectionSelect<true>;
+    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
+    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
     defaultIDType: string;
   };
-  globals: {};
+  globals: {
+    generalInformation: GeneralInformation;
+    ourStory: OurStory;
+    sectionHero: SectionHero;
+  };
+  globalsSelect: {
+    generalInformation: GeneralInformationSelect<false> | GeneralInformationSelect<true>;
+    ourStory: OurStorySelect<false> | OurStorySelect<true>;
+    sectionHero: SectionHeroSelect<false> | SectionHeroSelect<true>;
+  };
   locale: null;
-  user: User & {
-    collection: 'users';
+  user: Staff & {
+    collection: 'staffs';
+  };
+  jobs: {
+    tasks: unknown;
+    workflows: unknown;
   };
 }
-export interface UserAuthOperations {
+export interface StaffAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -45,28 +156,13 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: string;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  password?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: string;
-  alt: string;
+  alt?: string | null;
+  caption?: string | null;
+  folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -81,13 +177,396 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: string;
+  name: string;
+  folder?: (string | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: string | FolderInterface;
+        }
+      | {
+          relationTo?: 'media';
+          value: string | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departments".
+ */
+export interface Department {
+  id: string;
+  slug: string;
+  heroImage: string | Media;
+  title: string;
+  about: string;
+  icons: string | Media;
+  phone: string;
+  email: string;
+  address: string;
+  hours: string;
+  staffs?: {
+    docs?: (string | Staff)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  services?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  conditions?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staffs".
+ */
+export interface Staff {
+  id: string;
+  slug: string;
+  name: string;
+  status: 'Active' | 'Inactive';
+  role: 'Doctor' | 'Nurse' | 'Office' | 'Other';
+  specialty?: string | null;
+  bio?: string | null;
+  years?: number | null;
+  languages?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  education?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  department?: (string | null) | Department;
+  schedule?:
+    | {
+        day?: string | null;
+        time?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  photo?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  password?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: string;
+  title: string;
+  desc?: string | null;
+  icon: string | Media;
+  /**
+   * Preparation instructions for the service
+   */
+  prep?: string | null;
+  items?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts".
+ */
+export interface BlogPost {
+  id: string;
+  title: string;
+  excerpt?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  coverImage?: (string | null) | Media;
+  author?: (string | null) | Staff;
+  tags?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  published?: boolean | null;
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reservations".
+ */
+export interface Reservation {
+  id: string;
+  patient?: (string | null) | Patient;
+  department?: (string | null) | Department;
+  datetime: string;
+  symptoms?: string | null;
+  status?: ('Pending' | 'Confirmed' | 'Cancelled' | 'Completed') | null;
+  source?: ('Web' | 'Phone' | 'In-Person') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "patients".
+ */
+export interface Patient {
+  id: string;
+  fullName: string;
+  dob?: string | null;
+  gender?: ('Male' | 'Female' | 'Other') | null;
+  email?: string | null;
+  phone: string;
+  address?: string | null;
+  emergencyContact?: {
+    name?: string | null;
+    phone?: string | null;
+    relationship?: string | null;
+  };
+  allergies?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  conditions?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  notes?: string | null;
+  photo?: (string | null) | Media;
+  'contact-history'?: {
+    docs?: (string | Contact)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  'treatment-history'?: {
+    docs?: (string | TreatmentHistory)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts".
+ */
+export interface Contact {
+  id: string;
+  patient?: (string | null) | Patient;
+  subject?: string | null;
+  message?: string | null;
+  source?: ('Website' | 'Facebook' | 'Instagram' | 'Phone') | null;
+  handled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treatment-histories".
+ */
+export interface TreatmentHistory {
+  id: string;
+  patient: string | Patient;
+  visitDate: string;
+  department?: (string | null) | Department;
+  doctor?: (string | null) | Staff;
+  diagnosis?: string | null;
+  treatment?: string | null;
+  prescriptions?:
+    | {
+        name?: string | null;
+        dose?: string | null;
+        freq?: string | null;
+        duration?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  attachments?:
+    | {
+        file?: (string | null) | Media;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  nextFollowUp?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery".
+ */
+export interface Gallery {
+  id: string;
+  title?: string | null;
+  image: string | Media;
+  tags?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: string;
+  question: string;
+  answer: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "emergencySection".
+ */
+export interface EmergencySection {
+  id: string;
+  title: string;
+  items?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-locked-documents".
+ */
+export interface PayloadLockedDocument {
+  id: string;
+  document?:
+    | ({
+        relationTo: 'media';
+        value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'departments';
+        value: string | Department;
+      } | null)
+    | ({
+        relationTo: 'staffs';
+        value: string | Staff;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: string | Service;
+      } | null)
+    | ({
+        relationTo: 'blog-posts';
+        value: string | BlogPost;
+      } | null)
+    | ({
+        relationTo: 'reservations';
+        value: string | Reservation;
+      } | null)
+    | ({
+        relationTo: 'contacts';
+        value: string | Contact;
+      } | null)
+    | ({
+        relationTo: 'gallery';
+        value: string | Gallery;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: string | Faq;
+      } | null)
+    | ({
+        relationTo: 'patients';
+        value: string | Patient;
+      } | null)
+    | ({
+        relationTo: 'treatment-histories';
+        value: string | TreatmentHistory;
+      } | null)
+    | ({
+        relationTo: 'emergencySection';
+        value: string | EmergencySection;
+      } | null)
+    | ({
+        relationTo: 'payload-folders';
+        value: string | FolderInterface;
+      } | null);
+  globalSlug?: string | null;
+  user: {
+    relationTo: 'staffs';
+    value: string | Staff;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
   id: string;
   user: {
-    relationTo: 'users';
-    value: string | User;
+    relationTo: 'staffs';
+    value: string | Staff;
   };
   key?: string | null;
   value?:
@@ -112,6 +591,479 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  folder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departments_select".
+ */
+export interface DepartmentsSelect<T extends boolean = true> {
+  slug?: T;
+  heroImage?: T;
+  title?: T;
+  about?: T;
+  icons?: T;
+  phone?: T;
+  email?: T;
+  address?: T;
+  hours?: T;
+  staffs?: T;
+  services?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  conditions?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staffs_select".
+ */
+export interface StaffsSelect<T extends boolean = true> {
+  slug?: T;
+  name?: T;
+  status?: T;
+  role?: T;
+  specialty?: T;
+  bio?: T;
+  years?: T;
+  languages?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  education?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  department?: T;
+  schedule?:
+    | T
+    | {
+        day?: T;
+        time?: T;
+        id?: T;
+      };
+  photo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  desc?: T;
+  icon?: T;
+  prep?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts_select".
+ */
+export interface BlogPostsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  content?: T;
+  coverImage?: T;
+  author?: T;
+  tags?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  published?: T;
+  publishedAt?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reservations_select".
+ */
+export interface ReservationsSelect<T extends boolean = true> {
+  patient?: T;
+  department?: T;
+  datetime?: T;
+  symptoms?: T;
+  status?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts_select".
+ */
+export interface ContactsSelect<T extends boolean = true> {
+  patient?: T;
+  subject?: T;
+  message?: T;
+  source?: T;
+  handled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery_select".
+ */
+export interface GallerySelect<T extends boolean = true> {
+  title?: T;
+  image?: T;
+  tags?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "patients_select".
+ */
+export interface PatientsSelect<T extends boolean = true> {
+  fullName?: T;
+  dob?: T;
+  gender?: T;
+  email?: T;
+  phone?: T;
+  address?: T;
+  emergencyContact?:
+    | T
+    | {
+        name?: T;
+        phone?: T;
+        relationship?: T;
+      };
+  allergies?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  conditions?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  notes?: T;
+  photo?: T;
+  'contact-history'?: T;
+  'treatment-history'?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treatment-histories_select".
+ */
+export interface TreatmentHistoriesSelect<T extends boolean = true> {
+  patient?: T;
+  visitDate?: T;
+  department?: T;
+  doctor?: T;
+  diagnosis?: T;
+  treatment?: T;
+  prescriptions?:
+    | T
+    | {
+        name?: T;
+        dose?: T;
+        freq?: T;
+        duration?: T;
+        id?: T;
+      };
+  attachments?:
+    | T
+    | {
+        file?: T;
+        label?: T;
+        id?: T;
+      };
+  nextFollowUp?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "emergencySection_select".
+ */
+export interface EmergencySectionSelect<T extends boolean = true> {
+  title?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders_select".
+ */
+export interface PayloadFoldersSelect<T extends boolean = true> {
+  name?: T;
+  folder?: T;
+  documentsAndFolders?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-locked-documents_select".
+ */
+export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
+  document?: T;
+  globalSlug?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-preferences_select".
+ */
+export interface PayloadPreferencesSelect<T extends boolean = true> {
+  user?: T;
+  key?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-migrations_select".
+ */
+export interface PayloadMigrationsSelect<T extends boolean = true> {
+  name?: T;
+  batch?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "generalInformation".
+ */
+export interface GeneralInformation {
+  id: string;
+  name: string;
+  logo: string | Media;
+  address: string;
+  hotline1: string;
+  hotline2?: string | null;
+  emergencyHotline: string;
+  email: string;
+  operatingHours: string;
+  socials: {
+    name: string;
+    url: string;
+    id?: string | null;
+  }[];
+  mapLat: string;
+  mapLong: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ourStory".
+ */
+export interface OurStory {
+  id: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  draft?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sectionHero".
+ */
+export interface SectionHero {
+  id: string;
+  homeHero: string | Media;
+  homeSlogan: string;
+  homeDescription: string;
+  aboutusHero: string | Media;
+  aboutUsSlogan: string;
+  aboutUsDescription: string;
+  teamHero: string | Media;
+  teamSlogan: string;
+  teamDescription: string;
+  departmentHero: string | Media;
+  departmentSlogan: string;
+  departmentDescription: string;
+  serviceHero: string | Media;
+  serviceSlogan: string;
+  serviceDescription: string;
+  blogHero: string | Media;
+  blogSlogan: string;
+  blogDescription: string;
+  reservationHero: string | Media;
+  reservationSlogan: string;
+  reservationDescription: string;
+  contactHero: string | Media;
+  contactSlogan: string;
+  contactDescription: string;
+  galleryHero: string | Media;
+  gallerySlogan: string;
+  galleryDescription: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "generalInformation_select".
+ */
+export interface GeneralInformationSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  address?: T;
+  hotline1?: T;
+  hotline2?: T;
+  emergencyHotline?: T;
+  email?: T;
+  operatingHours?: T;
+  socials?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        id?: T;
+      };
+  mapLat?: T;
+  mapLong?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ourStory_select".
+ */
+export interface OurStorySelect<T extends boolean = true> {
+  content?: T;
+  draft?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sectionHero_select".
+ */
+export interface SectionHeroSelect<T extends boolean = true> {
+  homeHero?: T;
+  homeSlogan?: T;
+  homeDescription?: T;
+  aboutusHero?: T;
+  aboutUsSlogan?: T;
+  aboutUsDescription?: T;
+  teamHero?: T;
+  teamSlogan?: T;
+  teamDescription?: T;
+  departmentHero?: T;
+  departmentSlogan?: T;
+  departmentDescription?: T;
+  serviceHero?: T;
+  serviceSlogan?: T;
+  serviceDescription?: T;
+  blogHero?: T;
+  blogSlogan?: T;
+  blogDescription?: T;
+  reservationHero?: T;
+  reservationSlogan?: T;
+  reservationDescription?: T;
+  contactHero?: T;
+  contactSlogan?: T;
+  contactDescription?: T;
+  galleryHero?: T;
+  gallerySlogan?: T;
+  galleryDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
