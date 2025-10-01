@@ -1,9 +1,8 @@
-import type { CollectionConfig } from '../types/payload'
+import { CollectionConfig } from 'payload'
 // import { validateEmail, validateVNPhone, validateRequired } from '../utils/validators'
 
 const Contacts: CollectionConfig = {
   slug: 'contacts',
-  title: 'Liên hệ',
   labels: {
     singular: 'Liên hệ',
     plural: 'Liên hệ',

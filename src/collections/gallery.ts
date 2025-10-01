@@ -1,8 +1,7 @@
-import type { CollectionConfig } from '../types/payload'
+import { CollectionConfig } from 'payload'
 
 const Gallery: CollectionConfig = {
   slug: 'gallery',
-  title: 'Thư viện',
   labels: {
     singular: 'Thư viện',
     plural: 'Thư viện',

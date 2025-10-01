@@ -78,7 +78,6 @@ export interface Config {
     faqs: Faq;
     patients: Patient;
     'treatment-histories': TreatmentHistory;
-    emergencySection: EmergencySection;
     'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -108,7 +107,6 @@ export interface Config {
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     patients: PatientsSelect<false> | PatientsSelect<true>;
     'treatment-histories': TreatmentHistoriesSelect<false> | TreatmentHistoriesSelect<true>;
-    emergencySection: EmergencySectionSelect<false> | EmergencySectionSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -477,22 +475,6 @@ export interface Faq {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "emergencySection".
- */
-export interface EmergencySection {
-  id: string;
-  title: string;
-  items?:
-    | {
-        value?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -541,10 +523,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'treatment-histories';
         value: string | TreatmentHistory;
-      } | null)
-    | ({
-        relationTo: 'emergencySection';
-        value: string | EmergencySection;
       } | null)
     | ({
         relationTo: 'payload-folders';
@@ -846,21 +824,6 @@ export interface TreatmentHistoriesSelect<T extends boolean = true> {
       };
   nextFollowUp?: T;
   notes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "emergencySection_select".
- */
-export interface EmergencySectionSelect<T extends boolean = true> {
-  title?: T;
-  items?:
-    | T
-    | {
-        value?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }

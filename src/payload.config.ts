@@ -20,8 +20,7 @@ import TreatmentHistories from './collections/treatment-histories'
 import General from './globals/General'
 import OurStory from './globals/OurStory'
 import SectionHero from './globals/SectionHero'
-import Settings from './globals/settings'
-import EmergencySection from './collections/Emergency'
+// import EmergencySection from './collections/Emergency'
 // import { Logo, Icon } from './customLogo'
 
 const filename = fileURLToPath(import.meta.url)
@@ -64,7 +63,6 @@ export default buildConfig({
     FAQs,
     Patients,
     TreatmentHistories,
-    EmergencySection,
   ],
   globals: [General, OurStory, SectionHero],
   editor: lexicalEditor({}),

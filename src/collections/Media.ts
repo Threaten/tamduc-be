@@ -1,10 +1,9 @@
-import type { CollectionConfig } from '../types/payload'
+import { CollectionConfig } from 'payload'
 
 const Media: CollectionConfig = {
   slug: 'media',
-
   folders: true,
-  upload: { staticURL: '/media', staticDir: 'media', mimeTypes: ['image/*', 'video/*'] },
+  upload: { staticDir: 'media', mimeTypes: ['image/*', 'video/*'] },
   access: { read: () => true },
   admin: { useAsTitle: 'filename' },
   fields: [

@@ -1,8 +1,6 @@
-import type { CollectionConfig } from '../types/payload'
-
+import { CollectionConfig } from 'payload'
 const Services: CollectionConfig = {
   slug: 'services',
-  title: 'Dịch vụ',
   labels: {
     singular: 'Dịch vụ',
     plural: 'Dịch vụ',

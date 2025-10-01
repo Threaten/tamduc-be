@@ -1,9 +1,8 @@
-import type { CollectionConfig } from '../types/payload'
+import { CollectionConfig } from 'payload'
 import { validateRequired } from '../utils/validators'
 
 const TreatmentHistories: CollectionConfig = {
   slug: 'treatment-histories',
-  title: 'Lịch sử điều trị',
   labels: {
     singular: 'Lịch sử điều trị',
     plural: 'Lịch sử điều trị',

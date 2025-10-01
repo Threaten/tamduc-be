@@ -1,11 +1,5 @@
-import type { CollectionConfig } from '../types/payload'
-import {
-  validateRequired,
-  validateEmail,
-  validateVNPhone,
-  validateFutureDate,
-  validateHHMM,
-} from '../utils/validators'
+import { CollectionConfig } from 'payload'
+import { validateFutureDate } from '../utils/validators'
 
 const Reservations: CollectionConfig = {
   slug: 'reservations',
@@ -13,7 +7,7 @@ const Reservations: CollectionConfig = {
     singular: 'Đặt lịch',
     plural: 'Đặt lịch',
   },
-  title: 'Đặt lịch',
+  defaultSort: '-datetime',
   access: {
     read: () => true,
     create: () => true,
@@ -43,7 +37,7 @@ const Reservations: CollectionConfig = {
       name: 'status',
       label: 'Trạng thái',
       type: 'select',
-      defaultValue: 'Chưa xử lý',
+      defaultValue: 'Pending',
       options: [
         {
           label: 'Chưa xử lý',

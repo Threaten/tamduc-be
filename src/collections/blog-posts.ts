@@ -1,8 +1,6 @@
-import { Table } from '@/app/blocks/Table'
-import type { CollectionConfig } from '../types/payload'
+import { CollectionConfig } from 'payload'
 import { slugField } from '@/fields/slug'
 import {
-  BlocksFeature,
   FixedToolbarFeature,
   HeadingFeature,
   HorizontalRuleFeature,
@@ -19,7 +17,6 @@ const BlogPosts: CollectionConfig = {
     singular: 'Bài viết',
     plural: 'Bài viết',
   },
-  title: 'Bài viết',
   admin: { useAsTitle: 'title' },
   timestamps: true,
   access: {
@@ -36,7 +33,7 @@ const BlogPosts: CollectionConfig = {
       label: 'Nội dung',
       type: 'richText',
       editor: lexicalEditor({
-        features: ({ defaultFeatures, rootFeatures }) => {
+        features: ({ defaultFeatures }) => {
           return [
             ...defaultFeatures,
 

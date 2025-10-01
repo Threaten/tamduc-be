@@ -1,9 +1,8 @@
-import type { CollectionConfig } from '../types/payload'
+import { CollectionConfig } from 'payload'
 import { validateRequired, validateVNPhone, validateEmail } from '../utils/validators'
 
 const Departments: CollectionConfig = {
   slug: 'departments',
-  title: 'Khoa',
   labels: {
     singular: 'Khoa',
     plural: 'Khoa',
